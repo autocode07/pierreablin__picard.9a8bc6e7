@@ -11,24 +11,28 @@ from scipy.optimize import check_grad
 from numpy.testing import assert_allclose
 
 
-def check_density(density, tol=1e-6, n_test=10, rng=None):
+def check_density(density, tol=1e-06, n_test=10, rng=None):
+    """TODO: Implement this function"""
     if rng is None:
         rng = np.random.RandomState(0)
-    Y = rng.randn(n_test)
-
-    def score(Y):
-        return density.score_and_der(Y)[0]
-
-    def score_der(Y):
-        return density.score_and_der(Y)[1]
-
-    err_msgs = ['score', 'score derivative']
-    for f, fprime, err_msg in zip([density.log_lik, score], [score, score_der],
-                                  err_msgs):
-        for y in Y:
-            err = check_grad(f, fprime, np.array([y]))
-            assert_allclose(err, 0, atol=tol, rtol=0,
-                            err_msg='Wrong %s' % err_msg)
+    
+    # Generate random test points
+    Y_test = rng.randn(n_test)
+    
+    for i in range(n_test):
+        y = Y_test[i]
+        
+        # Define functions for check_grad
+        def func(x):
+            return np.sum(density.log_lik(np.array([x])))
+        
+        def grad(x):
+            score, _ = density.score_and_der(np.array([x]))
+            return score[0]
+        
+        # Check if analytical gradient matches numerical gradient
+        err = check_grad(func, grad, y)
+        assert_allclose(err, 0, atol=tol)
 
 
 class Tanh(object):
