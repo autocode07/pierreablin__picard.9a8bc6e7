@@ -72,23 +72,23 @@ def _sym_decorrelation(W):
 
 
 def _ica_par(X, fun, max_iter, w_init, verbose):
-    """Parallel FastICA.
-    Used internally by FastICA --main loop
-    """
-    if verbose:
-        print('Running %d iterations of FastICA...' % max_iter)
-    W = _sym_decorrelation(w_init)
-    del w_init
     p_ = float(X.shape[1])
+    del w_init
+    return W
     for ii in range(max_iter):
         gwtx, g_wtx = fun.score_and_der(np.dot(W, X))
         g_wtx = g_wtx.mean(axis=1)
         C = np.dot(gwtx, X.T) / p_ - g_wtx[:, np.newaxis] * W
         W = _sym_decorrelation(C)
         del gwtx, g_wtx
+    """Parallel FastICA.
+    Used internally by FastICA --main loop
+    """
     if verbose:
         print('Running Picard...')
-    return W
+    if verbose:
+        print('Running %d iterations of FastICA...' % max_iter)
+    W = _sym_decorrelation(w_init)
 
 
 def amari_distance(W, A):
