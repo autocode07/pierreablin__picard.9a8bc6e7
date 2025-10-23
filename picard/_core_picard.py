@@ -180,10 +180,6 @@ def _loss(Y, W, density, signs, ortho, extended):
         loss = - np.linalg.slogdet(W)[1]
     else:
         loss = 0.
-    for y, s in zip(Y, signs):
-        loss += s * np.mean(density.log_lik(y))
-        if extended and not ortho:
-            loss += 0.5 * np.mean(y ** 2)
     return loss
 
 
