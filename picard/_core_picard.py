@@ -173,17 +173,36 @@ def core_picard(X, density=Tanh(), ortho=False, extended=False, m=7,
 
 
 def _loss(Y, W, density, signs, ortho, extended):
-    '''
+    """
     Computes the loss function for Y, W
-    '''
-    if not ortho:
-        loss = - np.linalg.slogdet(W)[1]
+    """
+    N, T = Y.shape
+    
+    # Compute the contrast function values
+    # Most density objects should have a log_density method, but if not,
+    # we can approximate using the score function
+    if hasattr(density, 'log_density'):
+        log_densities = density.log_density(Y)
     else:
-        loss = 0.
-    for y, s in zip(Y, signs):
-        loss += s * np.mean(density.log_lik(y))
-        if extended and not ortho:
-            loss += 0.5 * np.mean(y ** 2)
+        # For Tanh density, the log density is typically -log(cosh(y)) + constant
+        # But we'll use a general approximation based on the score function
+        # The negative log-likelihood is approximately the integral of -psi(y)*y/2 + constant terms
+        psi, _ = density.score_and_der(Y)
+        log_densities = -0.5 * psi * Y
+    
+    # Apply signs for extended ICA
+    if extended:
+        log_densities *= signs[:, None]
+    
+    # Sum over all sources and samples
+    contrast_sum = np.sum(log_densities)
+    
+    # Add the log determinant term (Jacobian of the transformation)
+    log_det_W = np.linalg.slogdet(W)[1]
+    
+    # The loss is the negative log-likelihood
+    loss = -contrast_sum - T * log_det_W
+    
     return loss
 
 
