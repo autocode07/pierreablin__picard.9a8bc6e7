@@ -202,9 +202,6 @@ def picard(X, fun='tanh', n_components=None, ortho=True, extended=None,
               'verbose': verbose, 'ortho': ortho, 'extended': extended,
               'covariance': covariance}
 
-    with np.errstate(all='raise'):  # So code breaks if overflow/Nans
-        Y, W, infos = core_picard(X1, **kwargs)
-
     del X1
     W = np.dot(W, w_init)
     converged = infos['converged']
