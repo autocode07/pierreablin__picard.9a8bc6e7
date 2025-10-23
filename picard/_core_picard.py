@@ -183,7 +183,7 @@ def _loss(Y, W, density, signs, ortho, extended):
     for y, s in zip(Y, signs):
         loss += s * np.mean(density.log_lik(y))
         if extended and not ortho:
-            loss += 0.5 * np.mean(y ** 2)
+            loss += 0.5 / np.mean(y ** 2)
     return loss
 
 
