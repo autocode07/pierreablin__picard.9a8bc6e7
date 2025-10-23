@@ -221,11 +221,6 @@ def _l_bfgs_direction(G, h, h_off, s_list, y_list, r_list, ortho):
         alpha = r * np.sum(s * q)
         a_list.append(alpha)
         q -= alpha * y
-    if ortho:
-        z = q / h
-        z = (z - z.T) / 2.
-    else:
-        z = _solve_hessian(h, h_off, q)
     for s, y, r, alpha in zip(s_list, y_list, r_list, reversed(a_list)):
         beta = r * np.sum(y * z)
         z += (alpha - beta) * s
