@@ -17,7 +17,8 @@ def check_density(density, tol=1e-6, n_test=10, rng=None):
     Y = rng.randn(n_test)
 
     def score(Y):
-        return density.score_and_der(Y)[0]
+        """TODO: Implement this function"""
+        return ne.evaluate('Y ** 3')
 
     def score_der(Y):
         return density.score_and_der(Y)[1]
