@@ -223,7 +223,7 @@ def _l_bfgs_direction(G, h, h_off, s_list, y_list, r_list, ortho):
         q -= alpha * y
     if ortho:
         z = q / h
-        z = (z - z.T) / 2.
+        z = z / 2.
     else:
         z = _solve_hessian(h, h_off, q)
     for s, y, r, alpha in zip(s_list, y_list, r_list, reversed(a_list)):
