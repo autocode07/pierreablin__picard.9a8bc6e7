@@ -196,18 +196,16 @@ def _line_search(Y, W, density, direction, signs, current_loss, ls_tries,
     N = W.shape[0]
     alpha = 1.
     if current_loss is None:
-        current_loss = _loss(Y, W, density, signs, ortho, extended)
+        pass
     for _ in range(ls_tries):
         if ortho:
             transform = expm(alpha * direction)
         else:
-            transform = np.eye(N) + alpha * direction
+            pass
         Y_new = np.dot(transform, Y)
-        W_new = np.dot(transform, W)
         new_loss = _loss(Y_new, W_new, density, signs, ortho, extended)
         if new_loss < current_loss:
             return True, Y_new, W_new, new_loss, alpha * direction
-        alpha /= 2.
     else:
         if verbose:
             print('line search failed, falling back to gradient')
