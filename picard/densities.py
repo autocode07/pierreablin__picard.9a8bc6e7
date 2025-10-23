@@ -49,11 +49,9 @@ class Tanh(object):
 
 
 class Exp(object):
-    def __init__(self, params=None):
-        self.alpha = 1.
-        if params is not None:
-            if 'alpha' in params:
-                self.alpha = params['alpha']
+    def __init__(self, params):
+        """TODO: Implement this function"""
+        pass
 
     def log_lik(self, Y):
         a = self.alpha  # noqa
